@@ -131,9 +131,9 @@ button:focus-visible{outline:3px solid #318eb3;outline-offset:-4px}
 .brand{display:block;font-size:12px;font-weight:700;letter-spacing:.035em;margin-bottom:8px;color:#426f89}
 h1{font-size:clamp(19px,6vw,29px);font-weight:700;line-height:1.18;letter-spacing:-.052em;margin:0}
 .subtitle{font-size:12px;line-height:1.45;margin:8px 0 0;color:var(--muted)}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--space);margin:0}
-.stat{display:flex;align-items:center;gap:10px;padding:11px 12px;min-width:0}
-.stat-icon{background:#eaf6fa;border-radius:11px;width:34px;height:34px;display:grid;place-items:center;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.stat{display:flex;align-items:center;gap:8px;padding:10px;min-width:0}
+.stat-icon{background:#eaf6fa;border-radius:10px;width:30px;height:30px;display:grid;place-items:center;flex:none}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 dt{font-size:11px;color:var(--muted);margin:0 0 4px}
 dd{font-size:18px;line-height:1;font-weight:700;margin:0;font-variant-numeric:tabular-nums}
@@ -157,8 +157,20 @@ dd{font-size:18px;line-height:1;font-weight:700;margin:0;font-variant-numeric:ta
 .primary:hover{background:#d3edf6}
 .primary:active{background:#c3e7f3}
 .primary:disabled{cursor:default;background:#edf7fb;color:var(--ink)}
+.control-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.secondary{min-height:44px;border:1px solid #89bed1;border-radius:14px;background:#f6fcfe;font-size:14px;font-weight:700;cursor:pointer}
+.secondary:hover:not(:disabled){background:#e1f4fa}
+.secondary:disabled{cursor:default;color:#6a8897;border-color:#d4e7ee;background:#f7fbfc}
+.hint-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+.hint-overlay[hidden]{display:none}
+.hint-cell{stroke:#ffdc69;stroke-width:1.25;fill:none}
+.hint-target{stroke:#fff;stroke-width:.8;stroke-dasharray:2 2;fill:#ffffff16}
+.hint-arrow{stroke:#fff;stroke-width:2.6;filter:drop-shadow(0 0 1.3px #123e55);animation:hint-nudge .7s ease-in-out 3}
+@keyframes hint-nudge{50%{transform:translate(var(--hint-dx),var(--hint-dy))}}
+@media(prefers-reduced-motion:reduce){.hint-arrow{animation:none}}
+@media(max-width:380px){.stat{gap:5px;padding:8px 6px}.stat-icon{width:22px;height:22px;border-radius:7px}.stat-icon svg{width:15px;height:15px}}
 .hint{font-size:11px;color:var(--muted);line-height:1.4;min-height:16px;margin:0}
-@media(max-width:350px){.wrap{--space:8px}.intro{padding:15px}.stat{padding:9px 10px}.stat-icon{width:30px;height:30px}}
+@media(max-width:350px){.wrap{--space:8px}.intro{padding:15px}.stat{padding:8px 5px;justify-content:center;text-align:center}.stat-icon{display:none}}
 @media(orientation:landscape) and (max-height:560px){.wrap{width:min(100%,730px);grid-template-columns:minmax(235px,1fr) 1fr;grid-template-rows:auto auto 1fr;align-items:start}.field{grid-row:1/4;grid-column:2;width:min(100%,max(200px,calc(100svh - 44px)))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
@@ -174,14 +186,23 @@ dd{font-size:18px;line-height:1;font-weight:700;margin:0;font-variant-numeric:ta
   <dl class="stats">
     <div class="stat"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.3 2"/></svg></span><div><dt>Время</dt><dd id="time">00:00</dd></div></div>
     <div class="stat"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1"/><rect x="13.5" y="4.5" width="6" height="6" rx="1"/><rect x="4.5" y="13.5" width="6" height="6" rx="1"/><path d="M16.5 13.5v6m-3-3h6"/></svg></span><div><dt>Ходы</dt><dd id="moves">0</dd></div></div>
+    <div class="stat"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M8.8 15.5a5.5 5.5 0 1 1 6.4 0c-.6.5-.7 1.1-.7 1.5h-5c0-.4-.1-1-.7-1.5Z"/></svg></span><div><dt>Подсказки</dt><dd id="hints">0</dd></div></div>
   </dl>
   <div class="field"><div id="board" class="board no-motion" data-phase="ready" role="group" aria-label="Поле 3 на 3" aria-describedby="hint">
     <div id="missing" class="missing" aria-hidden="true"></div>
     <div id="photo" class="photo" role="img" aria-label="Корова в новогодней шапке" aria-hidden="true"></div>
     <img id="reward" class="reward" alt="" hidden aria-hidden="true">
+    <svg id="hint-overlay" class="hint-overlay" viewBox="0 0 100 100" aria-hidden="true" hidden>
+      <rect id="hint-from" class="hint-cell" width="30.33" height="30.33" rx="2.4"/>
+      <rect id="hint-to" class="hint-target" width="30.33" height="30.33" rx="2.4"/>
+      <path id="hint-arrow" class="hint-arrow"/>
+    </svg>
   </div></div>
   <div class="controls">
-    <button id="start" class="primary" type="button">Начать</button>
+    <div class="control-buttons">
+      <button id="start" class="primary" type="button">Начать</button>
+      <button id="hint-button" class="secondary" type="button" disabled>Подсказка</button>
+    </div>
     <p id="hint" class="hint" role="status">Сдвигай соседние плитки в пустую клетку.</p>
   </div>
 </main>
@@ -234,6 +255,59 @@ for(let n=1;n<=8;n++){
   board.append(b);figures.set(n,b);
 }
 let state=scramble(),phase='ready',moves=0,started=0,ticker=0,active=null,epoch=0,animationURL=null;
+const hintButton=document.querySelector('#hint-button'), hintsEl=document.querySelector('#hints');
+const hintOverlay=document.querySelector('#hint-overlay'), hintArrow=document.querySelector('#hint-arrow');
+const hintFrom=document.querySelector('#hint-from'), hintTo=document.querySelector('#hint-to');
+const instruction='Сдвигай соседние плитки в пустую клетку.';
+let hintCount=0, hintedKey='', hintedIndex=-1;
+const manhattan=Array.from({length:9},(_,n)=>Array.from({length:9},(_,i)=>
+  n ? Math.abs(i%3-(n-1)%3)+Math.abs(Math.floor(i/3)-Math.floor((n-1)/3)) : 0));
+// IDA*: finds the first move of a shortest solution without moving the board.
+function nextHint(a){
+  const work=a.slice(), blank=work.indexOf(0);
+  let first=-1;
+  function search(pos,prev,cost,bound,dist,initial){
+    if(cost+dist>bound)return false;
+    if(dist===0){first=initial;return true;}
+    for(const next of adjacent[pos]){
+      if(next===prev)continue;
+      const tile=work[next], newDist=dist-manhattan[tile][next]+manhattan[tile][pos];
+      work[pos]=tile;work[next]=0;
+      const done=search(next,pos,cost+1,bound,newDist,initial<0?next:initial);
+      work[next]=tile;work[pos]=0;
+      if(done)return true;
+    }
+    return false;
+  }
+  const d=work.reduce((sum,n,i)=>sum+manhattan[n][i],0);
+  for(let bound=d;bound<=31;bound+=2){
+    if(search(blank,-1,0,bound,d,-1))return first;
+  }
+  return -1;
+}
+function clearHint(){
+  if(!hintOverlay.hasAttribute('hidden'))hintOverlay.setAttribute('hidden','');
+  hint.textContent=instruction;
+}
+function showHint(){
+  if(phase!=='play'||active)return;
+  const key=state.join('');
+  if(key!==hintedKey){hintedIndex=nextHint(state);hintedKey=key;}
+  const from=hintedIndex, to=state.indexOf(0);
+  if(!adjacent[to].includes(from))return;
+  const [x,y]=coord(from),[tx,ty]=coord(to),dx=tx-x,dy=ty-y, k=100/3;
+  hintFrom.setAttribute('x',x*k+1.5);hintFrom.setAttribute('y',y*k+1.5);
+  hintTo.setAttribute('x',tx*k+1.5);hintTo.setAttribute('y',ty*k+1.5);
+  const sx=(x+.5)*k, sy=(y+.5)*k, ex=(tx+.5)*k, ey=(ty+.5)*k;
+  const ax=ex-dx*5,ay=ey-dy*5;
+  hintArrow.setAttribute('d','M '+sx+' '+sy+' L '+ex+' '+ey+' M '+(ax+dy*4)+' '+(ay-dx*4)+' L '+ex+' '+ey+' L '+(ax-dy*4)+' '+(ay+dx*4));
+  hintArrow.style.setProperty('--hint-dx',dx*.3+'rem');hintArrow.style.setProperty('--hint-dy',dy*.3+'rem');
+  hintOverlay.removeAttribute('hidden');
+  hintArrow.getAnimations?.().forEach(animation=>{animation.currentTime=0;animation.play();});
+  hintsEl.textContent=String(++hintCount);
+  const dir=dx>0?'вправо':dx<0?'влево':dy>0?'вниз':'вверх';
+  hint.textContent='Подсказка '+hintCount+': сдвинь выделенную плитку '+dir+'.';
+}
 const getTg=()=>window.Telegram?.WebApp;
 function api(fn){try{const tg=getTg();if(tg?.initData || (tg?.platform&&tg.platform!=='unknown'))fn(tg);}catch{}}
 function positions(){
@@ -249,7 +323,7 @@ function positions(){
     else el.removeAttribute('aria-hidden');
   });
 }
-function setPhase(p){phase=p;board.dataset.phase=p;}
+function setPhase(p){phase=p;board.dataset.phase=p;hintButton.disabled=p!=='play';}
 function showTime(){
   const s=Math.floor(Math.max(0,performance.now()-started)/1000);
   timeEl.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -264,6 +338,7 @@ function launch(){
   }
   const round=++epoch;
   moves=0;movesEl.textContent='0'; timeEl.textContent='00:00';
+  hintCount=0;hintsEl.textContent='0';clearHint();
   setPhase('play');positions();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(epoch===round)board.classList.remove('no-motion');}));
   start.disabled=true;start.textContent='Игра идёт';
@@ -294,7 +369,7 @@ function win(){
 function move(n){
   const from=state.indexOf(n),to=state.indexOf(0);
   if(phase!=='play'||!adjacent[to].includes(from))return false;
-  state[to]=n;state[from]=0;movesEl.textContent=String(++moves);positions();
+  clearHint();state[to]=n;state[from]=0;movesEl.textContent=String(++moves);positions();
   if(solvedNow(state))win();else api(tg=>tg.HapticFeedback?.selectionChanged());
   return true;
 }
@@ -342,6 +417,7 @@ board.addEventListener('click',e=>{
 });
 board.addEventListener('contextmenu',e=>e.preventDefault());
 start.addEventListener('click',launch);
+hintButton.addEventListener('click',showHint);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&phase==='play')showTime();});
 positions();
 requestAnimationFrame(()=>requestAnimationFrame(()=>board.classList.remove('no-motion')));
