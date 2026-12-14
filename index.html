@@ -166,7 +166,7 @@ dd{font-size:18px;line-height:1;font-weight:700;margin:0;font-variant-numeric:ta
 .hint-overlay[hidden]{display:none}
 .hint-cell{stroke:#ffdc69;stroke-width:1.25;fill:none}
 .hint-target{stroke:#fff;stroke-width:.8;stroke-dasharray:2 2;fill:#ffffff16}
-.hint-arrow{stroke:#fff;stroke-opacity:.82;stroke-width:.46;filter:drop-shadow(0 0 .16px #123e55);animation:hint-nudge .9s ease-in-out 3}
+.hint-arrow{stroke:#fff;stroke-opacity:1;stroke-width:.62;filter:drop-shadow(0 0 .35px #ffffffc9) drop-shadow(0 0 .8px #ffffff76);animation:hint-nudge .85s ease-in-out 3}
 @keyframes hint-nudge{50%{transform:translate(var(--hint-dx),var(--hint-dy))}}
 @media(prefers-reduced-motion:reduce){.hint-arrow{animation:none}}
 @media(max-width:380px){.stat{gap:5px;padding:8px 6px}.stat-icon{width:22px;height:22px;border-radius:7px}.stat-icon svg{width:15px;height:15px}}
@@ -299,10 +299,10 @@ function showHint(){
   const [x,y]=coord(from),[tx,ty]=coord(to),dx=tx-x,dy=ty-y, k=100/3;
   hintFrom.setAttribute('x',x*k+1.5);hintFrom.setAttribute('y',y*k+1.5);
   hintTo.setAttribute('x',tx*k+1.5);hintTo.setAttribute('y',ty*k+1.5);
-  const sx=(x+.5+dx*.36)*k, sy=(y+.5+dy*.36)*k, ex=(tx+.5-dx*.36)*k, ey=(ty+.5-dy*.36)*k;
-  const ax=ex-dx*1.65,ay=ey-dy*1.65;
-  hintArrow.setAttribute('d','M '+sx+' '+sy+' L '+ex+' '+ey+' M '+(ax+dy*1.15)+' '+(ay-dx*1.15)+' L '+ex+' '+ey+' L '+(ax-dy*1.15)+' '+(ay+dx*1.15));
-  hintArrow.style.setProperty('--hint-dx',dx*.075+'rem');hintArrow.style.setProperty('--hint-dy',dy*.075+'rem');
+  const sx=(x+.5+dx*.20)*k, sy=(y+.5+dy*.20)*k, ex=(tx+.5-dx*.23)*k, ey=(ty+.5-dy*.23)*k;
+  const ax=ex-dx*2.75,ay=ey-dy*2.75;
+  hintArrow.setAttribute('d','M '+sx+' '+sy+' L '+ex+' '+ey+' M '+(ax+dy*1.95)+' '+(ay-dx*1.95)+' L '+ex+' '+ey+' L '+(ax-dy*1.95)+' '+(ay+dx*1.95));
+  hintArrow.style.setProperty('--hint-dx',dx*.14+'rem');hintArrow.style.setProperty('--hint-dy',dy*.14+'rem');
   hintOverlay.removeAttribute('hidden');
   hintArrow.getAnimations?.().forEach(animation=>{animation.currentTime=0;animation.play();});
   hintsEl.textContent=String(++hintCount);
